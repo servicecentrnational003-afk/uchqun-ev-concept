@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>UCHQUN — электрокаршеринг в Ташкенте (концепт)</title>
+<meta name="description" content="Концепт сайта электрокаршеринга UCHQUN: живая ночная карта Ташкента из OpenStreetMap, машины рядом с вами, тарифы и зоны.">
+<meta name="theme-color" content="#05070d">
+<meta property="og:title" content="UCHQUN — электрокаршеринг в Ташкенте (концепт)">
+<meta property="og:description" content="Живая 3D-карта ночного Ташкента: 73 000 зданий из OpenStreetMap и машины в реальном времени. Live 3D car-sharing map of Tashkent.">
+<meta property="og:image" content="https://servicecentrnational003-afk.github.io/uchqun-ev-concept/promo/cover.jpg">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2305070d'/%3E%3Cpath d='M18 3 8 18h7l-2 11 11-16h-7z' fill='%23ff9a3c'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tektur:wdth,wght@75..100,400..900&family=Golos+Text:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/site.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+</head>
+<body class="loading">
+
+<div id="loader" role="status" aria-live="polite">
+  <svg class="spark" viewBox="0 0 32 32" aria-hidden="true"><path d="M18 3 8 18h7l-2 11 11-16h-7z"/></svg>
+  <p class="ld-t" data-i="ldT"></p>
+  <div class="ld-bar"><i></i></div>
+  <p class="ld-n"><span id="ld-count">0</span> <span data-i="ldN"></span></p>
+</div>
+
+<canvas id="city" aria-label="" data-i-aria="mapAria"></canvas>
+<div class="vignette" aria-hidden="true"></div>
+
+<header class="top">
+  <a class="logo" href="#map" aria-label="UCHQUN">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M18 3 8 18h7l-2 11 11-16h-7z"/></svg><span>UCHQUN</span>
+  </a>
+  <nav aria-label="" data-i-aria="navAria">
+    <a href="#how" data-i="nHow"></a><a href="#car" data-i="nCar"></a><a href="#zones" data-i="nZones"></a><a href="#tariffs" data-i="nTariffs"></a>
+  </nav>
+  <div class="top-r">
+    <div class="langs" role="group" aria-label="Language"></div>
+    <a class="btn small" href="#app" data-i="nApp"></a>
+  </div>
+</header>
+
+<main>
+  <!-- 1 · live map -->
+  <section id="map" class="hero" data-cam="hero" aria-labelledby="h1">
+    <div class="hero-copy">
+      <p class="live"><i></i><span data-i="live"></span> · <time id="clock">--:--</time> <span data-i="tz"></span></p>
+      <h1 id="h1" data-i="h1"></h1>
+      <p class="sub" data-i="sub"></p>
+      <dl class="stats">
+        <div><dt data-i="stFree"></dt><dd id="st-free">0</dd></div>
+        <div><dt data-i="stBusy"></dt><dd id="st-busy">0</dd></div>
+        <div><dt data-i="stCharge"></dt><dd id="st-charge">0</dd></div>
+      </dl>
+      <div class="hero-act">
+        <button class="btn" id="explore" data-i="explore"></button>
+        <span class="hint" data-i="hint"></span>
+      </div>
+    </div>
+
+    <aside class="near" aria-labelledby="near-t">
+      <h2 id="near-t" data-i="nearT"></h2>
+      <p class="near-sub" data-i="nearSub"></p>
+      <ol id="near-list"></ol>
+    </aside>
+
+    <div class="card" id="card" hidden aria-live="polite">
+      <img id="card-img" src="img/car-street.jpg" alt="" width="1536" height="1024">
+      <div class="card-b">
+        <div class="card-h"><strong>UCHQUN One</strong><span id="card-plate">UQ 000</span></div>
+        <div class="batt"><i id="card-batt"></i></div>
+        <dl class="card-d">
+          <div><dt data-i="cBatt"></dt><dd id="card-pct">0%</dd></div>
+          <div><dt data-i="cRange"></dt><dd id="card-range">0 km</dd></div>
+          <div><dt data-i="cWalk"></dt><dd id="card-walk">0</dd></div>
+        </dl>
+        <div class="card-a">
+          <button class="btn" id="book" data-i="book"></button>
+          <button class="btn ghost" id="card-x" data-i="close"></button>
+        </div>
+        <p class="card-msg" id="card-msg"></p>
+      </div>
+    </div>
+
+    <button class="done btn ghost" id="explore-done" hidden data-i="exploreDone"></button>
+    <a class="cue" href="#how" data-i="cue"></a>
+  </section>
+
+  <!-- 2 · how it works (camera chases a car) -->
+  <section id="how" class="over" data-cam="chase" aria-labelledby="h-how">
+    <div class="panel">
+      <h2 id="h-how" data-i="howT"></h2>
+      <ol class="steps">
+        <li><b data-i="s1t"></b><span data-i="s1"></span></li>
+        <li><b data-i="s2t"></b><span data-i="s2"></span></li>
+        <li><b data-i="s3t"></b><span data-i="s3"></span></li>
+      </ol>
+    </div>
+    <p class="chase-tag" id="chase-tag"></p>
+  </section>
+
+  <!-- 3 · photo story (pinned horizontal reel) -->
+  <section id="night" class="reel" data-cam="pause" aria-labelledby="h-night">
+    <div class="reel-pin">
+      <h2 id="h-night" data-i="nightT"></h2>
+      <div class="reel-track" id="reel">
+        <figure class="shot"><img src="img/car-street.jpg" alt="" data-i-alt="a1" loading="lazy"><figcaption data-i="f1"></figcaption></figure>
+        <figure class="shot"><img src="img/unlock.jpg" alt="" data-i-alt="a2" loading="lazy"><figcaption data-i="f2"></figcaption></figure>
+        <figure class="shot"><img src="img/interior.jpg" alt="" data-i-alt="a3" loading="lazy"><figcaption data-i="f3"></figcaption></figure>
+        <figure class="shot"><img src="img/drive.jpg" alt="" data-i-alt="a4" loading="lazy"><figcaption data-i="f4"></figcaption></figure>
+        <figure class="shot"><img src="img/bazaar.jpg" alt="" data-i-alt="a5" loading="lazy"><figcaption data-i="f5"></figcaption></figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4 · the car -->
+  <section id="car" class="solid" data-cam="pause" aria-labelledby="h-car">
+    <div class="car-grid">
+      <div class="car-img"><img src="img/profile.jpg" alt="" data-i-alt="a6" loading="lazy"></div>
+      <div>
+        <h2 id="h-car" data-i="carT"></h2>
+        <p class="lead" data-i="carP"></p>
+        <dl class="specs">
+          <div><dt data-i="sp1"></dt><dd>320 <small data-i="km"></small></dd></div>
+          <div><dt data-i="sp2"></dt><dd>30 <small data-i="min"></small></dd></div>
+          <div><dt data-i="sp3"></dt><dd>5</dd></div>
+          <div><dt data-i="sp4"></dt><dd>420 <small data-i="lit"></small></dd></div>
+        </dl>
+        <p class="note" data-i="carNote"></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5 · zones (camera top-down) -->
+  <section id="zones" class="over" data-cam="zones" aria-labelledby="h-zones">
+    <div class="panel">
+      <h2 id="h-zones" data-i="zonesT"></h2>
+      <p class="lead" data-i="zonesP"></p>
+      <ul class="legend">
+        <li><i class="lg-free"></i><span data-i="lgFree"></span></li>
+        <li><i class="lg-busy"></i><span data-i="lgBusy"></span></li>
+        <li><i class="lg-charge"></i><span data-i="lgCharge"></span></li>
+        <li><i class="lg-metro"></i><span data-i="lgMetro"></span></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 6 · charging (camera flies to Tashkent City hub) -->
+  <section id="charge" class="over right" data-cam="hub" aria-labelledby="h-charge">
+    <div class="panel">
+      <img class="panel-img" src="img/charging.jpg" alt="" data-i-alt="a7" loading="lazy">
+      <h2 id="h-charge" data-i="chT"></h2>
+      <p class="lead" data-i="chP"></p>
+      <ol class="hubs" id="hubs"></ol>
+    </div>
+  </section>
+
+  <!-- 7 · tariffs -->
+  <section id="tariffs" class="solid" data-cam="pause" aria-labelledby="h-tar">
+    <h2 id="h-tar" data-i="tarT"></h2>
+    <div class="tar">
+      <div class="tabs" role="tablist" aria-label="" data-i-aria="tarT">
+        <button role="tab" aria-selected="true" data-plan="min" data-i="pMin"></button>
+        <button role="tab" aria-selected="false" data-plan="hour" data-i="pHour"></button>
+        <button role="tab" aria-selected="false" data-plan="day" data-i="pDay"></button>
+      </div>
+      <div class="calc">
+        <label for="dur" id="dur-l"></label>
+        <input type="range" id="dur" min="5" max="120" value="25">
+        <output id="cost" for="dur"></output>
+        <p class="calc-n" id="calc-n"></p>
+      </div>
+      <ul class="incl">
+        <li data-i="inc1"></li><li data-i="inc2"></li><li data-i="inc3"></li><li data-i="inc4"></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 8 · app -->
+  <section id="app" class="solid app" data-cam="pause" aria-labelledby="h-app">
+    <div class="app-img"><img src="img/unlock.jpg" alt="" data-i-alt="a2" loading="lazy"></div>
+    <div>
+      <h2 id="h-app" data-i="appT"></h2>
+      <p class="lead" data-i="appP"></p>
+      <div class="stores">
+        <button class="btn" data-store data-i="ios"></button>
+        <button class="btn ghost" data-store data-i="android"></button>
+      </div>
+      <p class="card-msg" id="store-msg"></p>
+    </div>
+  </section>
+
+  <!-- 9 · FAQ -->
+  <section id="faq" class="solid" data-cam="pause" aria-labelledby="h-faq">
+    <h2 id="h-faq" data-i="faqT"></h2>
+    <div class="faq">
+      <details><summary data-i="q1"></summary><p data-i="a1t"></p></details>
+      <details><summary data-i="q2"></summary><p data-i="a2t"></p></details>
+      <details><summary data-i="q3"></summary><p data-i="a3t"></p></details>
+      <details><summary data-i="q4"></summary><p data-i="a4t"></p></details>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p data-i="foot1"></p>
+  <p data-i="foot2"></p>
+</footer>
+
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+data/raw/
+img/src/
+promo/*.png
+scripts/*.bak.js
+.shots/
+.taste-skill/
