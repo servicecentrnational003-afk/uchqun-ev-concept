@@ -237,7 +237,7 @@ function placeLabels() {
     const d = Math.hypot(camPos.x - m.x, camPos.y, camPos.z + m.y);
     if (d > 5200) { el.style.opacity = 0; continue; }
     const p = city.project(m.x, m.y, 230);
-    if (p.behind || p.x < -50 || p.x > innerWidth + 50 || p.y < 40 || p.y > innerHeight) { el.style.opacity = 0; continue; }
+    if (p.behind || p.x < -50 || p.x > innerWidth + 50 || p.y < 84 || p.y > innerHeight) { el.style.opacity = 0; continue; }
     if (blocks.some(r => p.x > r.left - 90 && p.x < r.right + 90 && p.y > r.top - 10 && p.y < r.bottom + 40)) { el.style.opacity = 0; continue; }
     el.style.opacity = Math.min(1, (5200 - d) / 900);
     el.style.transform = `translate(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px) translate(-50%, -100%)`;
