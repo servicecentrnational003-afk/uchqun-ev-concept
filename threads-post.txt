@@ -1,0 +1,5 @@
+Концепт: электрокаршеринг в Ташкенте ⚡ Весь первый экран — живая ночная 3D-карта города: 73 000 зданий из OpenStreetMap, фонари, деревья, машины едут по настоящим улицам. Нажми на свободную — камера пролетит к ней.
+
+Concept: EV car sharing in Tashkent. The first screen is a live 3D night map: 73k real buildings from OpenStreetMap, cars driving real streets. Tap a free car and the camera flies to it.
+
+https://servicecentrnational003-afk.github.io/uchqun-ev-concept/
